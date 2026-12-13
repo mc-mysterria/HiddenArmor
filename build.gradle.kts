@@ -29,7 +29,7 @@ dependencies {
 }
 
 group = "me.kteq"
-version = "2.0.0"
+version = "2.0.1"
 description = "HiddenArmor"
 java.sourceCompatibility = JavaVersion.VERSION_25
 
@@ -45,4 +45,11 @@ tasks.withType<JavaCompile>() {
 
 tasks.withType<Javadoc>() {
     options.encoding = "UTF-8"
+}
+
+tasks.processResources {
+    inputs.property("version", project.version)
+    filesMatching("plugin.yml") {
+        expand("version" to project.version)
+    }
 }

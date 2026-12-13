@@ -1,5 +1,5 @@
 name: HiddenArmor
-version: '${project.version}'
+version: '${version}'
 main: me.kteq.hiddenarmor.HiddenArmor
 api-version: '26.4'
 authors: [ Kteq ]
