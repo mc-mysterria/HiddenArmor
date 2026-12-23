@@ -2,6 +2,7 @@ package me.kteq.hiddenarmor.listener.packet;
 
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
+import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowItems;
@@ -31,6 +32,7 @@ public class WindowItemsPacketListener extends PacketListenerAbstract {
 
         Player player = event.getPlayer();
         if (player == null || playerManager.isArmorVisible(player)) return;
+        if (event.getLastUsedWrapper() == null && !isOwnInventory(event.getByteBuf())) return;
 
         WrapperPlayServerWindowItems wrapper = new WrapperPlayServerWindowItems(event);
         if (wrapper.getWindowId() != 0) return;
@@ -45,5 +47,12 @@ public class WindowItemsPacketListener extends PacketListenerAbstract {
             }
         }
         wrapper.setItems(items);
+    }
+
+    private static boolean isOwnInventory(Object buffer) {
+        int start = ByteBufHelper.readerIndex(buffer);
+        int windowId = ByteBufHelper.readVarInt(buffer);
+        ByteBufHelper.readerIndex(buffer, start);
+        return windowId == 0;
     }
 }

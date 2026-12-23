@@ -26,6 +26,8 @@ public class PotionEffectListener implements Listener {
     @EventHandler
     public void onPlayerInvisibleEffect(EntityPotionEffectEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
+        // a renewed effect or a player who hides nothing looks the same to everyone afterwards
+        if (event.getAction() == EntityPotionEffectEvent.Action.CHANGED || !hiddenArmorManager.canHideArmor(player)) return;
 
         PotionEffectType newType = event.getNewEffect() != null ? event.getNewEffect().getType() : null;
         PotionEffectType oldType = event.getOldEffect() != null ? event.getOldEffect().getType() : null;

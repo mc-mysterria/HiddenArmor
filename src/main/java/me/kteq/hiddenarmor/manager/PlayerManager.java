@@ -30,8 +30,10 @@ public class PlayerManager implements ConfigHolder {
     private final Map<UUID, Long> combatUntil = new ConcurrentHashMap<>();
 
     private File enabledPlayersFile;
-    private FileConfiguration enabledPlayersConfig;
-    private boolean dirty;
+    private volatile boolean dirty;
+    private volatile boolean saving;
+    private long version;
+    private long writtenVersion;
 
     private boolean invisibleAlwaysHideGear;
     private long combatRevealMillis;
@@ -92,6 +94,10 @@ public class PlayerManager implements ConfigHolder {
         return !isEnabled(player);
     }
 
+    public boolean canHideArmor(Player player) {
+        return invisibleAlwaysHideGear || isEnabled(player);
+    }
+
     public boolean isInCombat(Player player) {
         return combatUntil.getOrDefault(player.getUniqueId(), 0L) > System.currentTimeMillis();
     }
@@ -128,15 +134,35 @@ public class PlayerManager implements ConfigHolder {
             if (player != null && isEnabled(player)) armorUpdater.updatePlayer(player);
             return true;
         });
-        if (dirty) saveCurrentEnabledPlayers();
+        if (dirty && !saving) {
+            saving = true;
+            dirty = false;
+            List<String> players = enabledPlayers();
+            long mine = ++version;
+            Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+                write(players, mine);
+                saving = false;
+            });
+        }
     }
 
     public void saveCurrentEnabledPlayers() {
-        dirty = false;
-        enabledPlayersConfig.set("enabled-players", enabledPlayersUUID.stream().map(UUID::toString).toList());
+        write(enabledPlayers(), ++version);
+    }
+
+    private List<String> enabledPlayers() {
+        return enabledPlayersUUID.stream().map(UUID::toString).toList();
+    }
+
+    private synchronized void write(List<String> players, long mine) {
+        if (mine < writtenVersion) return;
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("enabled-players", players);
         try {
-            enabledPlayersConfig.save(enabledPlayersFile);
+            config.save(enabledPlayersFile);
+            writtenVersion = mine;
         } catch (IOException e) {
+            dirty = true;
             plugin.getLogger().log(Level.WARNING, "Could not save enabled players", e);
         }
     }
@@ -147,8 +173,7 @@ public class PlayerManager implements ConfigHolder {
             plugin.saveResource("enabled-players.yml", false);
         }
 
-        enabledPlayersConfig = YamlConfiguration.loadConfiguration(enabledPlayersFile);
-        enabledPlayersUUID.addAll(enabledPlayersConfig.getStringList("enabled-players").stream()
+        enabledPlayersUUID.addAll(YamlConfiguration.loadConfiguration(enabledPlayersFile).getStringList("enabled-players").stream()
                 .map(UUID::fromString)
                 .collect(Collectors.toSet()));
     }

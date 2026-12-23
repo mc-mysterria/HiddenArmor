@@ -25,8 +25,8 @@ public class MessageHandler implements ConfigHolder {
     private String defaultLocale;
     private String prefix = "";
 
-    private Map<String, FileConfiguration> localeMap;
-    private FileConfiguration defaultResourceLocale;
+    private volatile Map<String, FileConfiguration> localeMap;
+    private volatile FileConfiguration defaultResourceLocale;
 
     public MessageHandler(HiddenArmor plugin, String prefix) {
         this.plugin = plugin;
@@ -48,17 +48,18 @@ public class MessageHandler implements ConfigHolder {
         }
 
         defaultResourceLocale = loadDefaultResourceLocale();
-        localeMap = new HashMap<>();
+        Map<String, FileConfiguration> loaded = new HashMap<>();
         File localeFolder = new File(plugin.getDataFolder().getAbsolutePath() + "/locale");
         File[] files = localeFolder.listFiles();
         if (files != null) {
             for (File file : files) {
                 FileConfiguration localeYaml = getYamlConfiguration(file);
                 if (localeYaml != null) {
-                    localeMap.put(file.getName().replace(".yml", ""), localeYaml);
+                    loaded.put(file.getName().replace(".yml", ""), localeYaml);
                 }
             }
         }
+        localeMap = loaded;
     }
 
     private FileConfiguration getYamlConfiguration(File file) {

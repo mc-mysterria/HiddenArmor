@@ -92,6 +92,23 @@ public final class HiddenArmor extends JavaPlugin {
     @Override
     public void reloadConfig() {
         super.reloadConfig();
+        applyConfig();
+    }
+
+    /** Reads the files away from the server thread and hands them to the holders on it. */
+    public void reload(Runnable done) {
+        getServer().getScheduler().runTaskAsynchronously(this, () -> {
+            saveDefaultConfig();
+            super.reloadConfig();
+            messageHandler.reloadLocales();
+            getServer().getScheduler().runTask(this, () -> {
+                applyConfig();
+                done.run();
+            });
+        });
+    }
+
+    private void applyConfig() {
         if (configHolders != null) {
             configHolders.forEach(c -> c.loadConfig(getConfig()));
         }

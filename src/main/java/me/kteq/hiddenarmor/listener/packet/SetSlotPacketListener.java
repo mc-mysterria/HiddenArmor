@@ -2,6 +2,7 @@ package me.kteq.hiddenarmor.listener.packet;
 
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
+import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
@@ -28,6 +29,7 @@ public class SetSlotPacketListener extends PacketListenerAbstract {
 
         Player player = event.getPlayer();
         if (player == null || playerManager.isArmorVisible(player)) return;
+        if (event.getLastUsedWrapper() == null && !isArmorSlot(event.getByteBuf())) return;
 
         WrapperPlayServerSetSlot wrapper = new WrapperPlayServerSetSlot(event);
         if (wrapper.getWindowId() != 0) return;
@@ -41,5 +43,14 @@ public class SetSlotPacketListener extends PacketListenerAbstract {
             ItemStack placeholder = placeholderHandler.buildItemPlaceholder(bukkitItem, player);
             wrapper.setItem(SpigotConversionUtil.fromBukkitItemStack(placeholder));
         }
+    }
+
+    private static boolean isArmorSlot(Object buffer) {
+        int start = ByteBufHelper.readerIndex(buffer);
+        int windowId = ByteBufHelper.readVarInt(buffer);
+        ByteBufHelper.readVarInt(buffer); // state id
+        int slot = ByteBufHelper.readShort(buffer);
+        ByteBufHelper.readerIndex(buffer, start);
+        return windowId == 0 && slot >= 5 && slot <= 8;
     }
 }

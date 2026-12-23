@@ -41,10 +41,7 @@ public class HiddenArmorCommand extends AbstractCommand implements ConfigHolder 
         switch (subcommand) {
             case "reload":
                 if (!hasSubPermission(sender, "reload")) break;
-                plugin.saveDefaultConfig();
-                plugin.reloadConfig();
-                messageHandler.reloadLocales();
-                messageHandler.message(sender, "%reload-success%", true);
+                plugin.reload(() -> messageHandler.message(sender, "%reload-success%", true));
                 return Status.SUCCESS;
             case "toggle":
             case "hide":

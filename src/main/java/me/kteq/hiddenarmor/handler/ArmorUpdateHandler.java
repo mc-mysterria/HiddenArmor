@@ -1,17 +1,16 @@
 package me.kteq.hiddenarmor.handler;
 
 import com.github.retrooper.packetevents.PacketEvents;
-import com.github.retrooper.packetevents.protocol.player.Equipment;
-import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEquipment;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import me.kteq.hiddenarmor.HiddenArmor;
 import me.kteq.hiddenarmor.util.ItemUtil;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
-import java.util.List;
+import java.util.Map;
 
 public class ArmorUpdateHandler {
 
@@ -50,18 +49,17 @@ public class ArmorUpdateHandler {
         if (player.getTrackedBy().isEmpty()) return;
         PlayerInventory inv = player.getInventory();
 
-        List<Equipment> equipmentList = List.of(
-                new Equipment(EquipmentSlot.HELMET, SpigotConversionUtil.fromBukkitItemStack(ItemUtil.getArmor(ItemUtil.ArmorSlot.HELMET, inv))),
-                new Equipment(EquipmentSlot.CHEST_PLATE, SpigotConversionUtil.fromBukkitItemStack(ItemUtil.getArmor(ItemUtil.ArmorSlot.CHEST, inv))),
-                new Equipment(EquipmentSlot.LEGGINGS, SpigotConversionUtil.fromBukkitItemStack(ItemUtil.getArmor(ItemUtil.ArmorSlot.LEGS, inv))),
-                new Equipment(EquipmentSlot.BOOTS, SpigotConversionUtil.fromBukkitItemStack(ItemUtil.getArmor(ItemUtil.ArmorSlot.BOOTS, inv))),
-                new Equipment(EquipmentSlot.MAIN_HAND, SpigotConversionUtil.fromBukkitItemStack(inv.getItemInMainHand())),
-                new Equipment(EquipmentSlot.OFF_HAND, SpigotConversionUtil.fromBukkitItemStack(inv.getItemInOffHand()))
+        // the server's own packet: encoded on the network threads, and it still passes EntityEquipmentPacketListener
+        Map<EquipmentSlot, ItemStack> equipment = Map.of(
+                EquipmentSlot.HEAD, ItemUtil.getArmor(ItemUtil.ArmorSlot.HELMET, inv),
+                EquipmentSlot.CHEST, ItemUtil.getArmor(ItemUtil.ArmorSlot.CHEST, inv),
+                EquipmentSlot.LEGS, ItemUtil.getArmor(ItemUtil.ArmorSlot.LEGS, inv),
+                EquipmentSlot.FEET, ItemUtil.getArmor(ItemUtil.ArmorSlot.BOOTS, inv),
+                EquipmentSlot.HAND, inv.getItemInMainHand(),
+                EquipmentSlot.OFF_HAND, inv.getItemInOffHand()
         );
-
-        WrapperPlayServerEntityEquipment packet = new WrapperPlayServerEntityEquipment(player.getEntityId(), equipmentList);
         for (Player viewer : player.getTrackedBy()) {
-            PacketEvents.getAPI().getPlayerManager().sendPacket(viewer, packet);
+            viewer.sendEquipmentChange(player, equipment);
         }
     }
 }
