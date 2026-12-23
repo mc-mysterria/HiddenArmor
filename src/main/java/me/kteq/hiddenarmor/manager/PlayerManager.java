@@ -35,6 +35,7 @@ public class PlayerManager implements ConfigHolder {
 
     private boolean invisibleAlwaysHideGear;
     private long combatRevealMillis;
+    private boolean allowedForAll;
 
     public PlayerManager(HiddenArmor plugin) {
         this.plugin = plugin;
@@ -71,6 +72,13 @@ public class PlayerManager implements ConfigHolder {
         }
         dirty = true;
         armorUpdater.updatePlayer(player);
+    }
+
+    /** A bought permission runs out, and without it the player could no longer switch their armour back on. */
+    public void showIfNotAllowed(Player player) {
+        if (!allowedForAll && !player.hasPermission("hiddenarmor.toggle")) {
+            disablePlayer(player, false);
+        }
     }
 
     public boolean isEnabled(Player player) {
@@ -148,6 +156,7 @@ public class PlayerManager implements ConfigHolder {
     @Override
     public void loadConfig(FileConfiguration config) {
         this.invisibleAlwaysHideGear = config.getBoolean("invisibility-potion.always-hide-gear");
+        this.allowedForAll = config.getBoolean("default-permissions.toggle");
         this.combatRevealMillis = config.getLong("combat-reveal-seconds", 10) * 1000L;
     }
 }

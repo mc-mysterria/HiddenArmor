@@ -19,6 +19,7 @@ public class PlayerSessionListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent event) {
         playerManager.track(event.getPlayer());
+        playerManager.showIfNotAllowed(event.getPlayer());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
