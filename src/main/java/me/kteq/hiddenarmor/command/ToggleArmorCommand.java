@@ -4,6 +4,7 @@ import me.kteq.hiddenarmor.HiddenArmor;
 import me.kteq.hiddenarmor.command.source.AbstractCommand;
 import me.kteq.hiddenarmor.handler.MessageHandler;
 import me.kteq.hiddenarmor.manager.PlayerManager;
+import me.kteq.hiddenarmor.util.ChatLine;
 import me.kteq.hiddenarmor.util.ConfigHolder;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -40,13 +41,13 @@ public class ToggleArmorCommand extends AbstractCommand implements ConfigHolder 
             player = Bukkit.getPlayer(playerName);
 
             if (player == null) {
-                messageHandler.message(sender, "%player-not-found%");
+                messageHandler.message(sender, ChatLine.WARNING, "%player-not-found%");
                 return Status.SUCCESS;
             }
         } else if (sender instanceof Player self) {
             player = self;
         } else {
-            messageHandler.message(sender, "%console-togglearmor-warning%");
+            messageHandler.message(sender, ChatLine.WARNING, "%console-togglearmor-warning%");
             sendUsage(sender);
             return Status.SUCCESS;
         }
@@ -57,7 +58,7 @@ public class ToggleArmorCommand extends AbstractCommand implements ConfigHolder 
             Map<String, String> placeholderMap = new HashMap<>();
             placeholderMap.put("visibility", hiddenArmorManager.isEnabled(player) ? "%visibility-hidden%" : "%visibility-shown%");
             placeholderMap.put("player", player.getName());
-            messageHandler.message(sender, "%armor-visibility-other%", false, placeholderMap);
+            messageHandler.message(sender, ChatLine.INFO, "%armor-visibility-other%", placeholderMap);
         }
         return Status.SUCCESS;
     }
@@ -71,7 +72,7 @@ public class ToggleArmorCommand extends AbstractCommand implements ConfigHolder 
         } else {
             placeholderMap.put("usage", "/togglearmor <%player%>");
         }
-        messageHandler.message(sender, "%correct-usage%", false, placeholderMap);
+        messageHandler.message(sender, ChatLine.WARNING, "%correct-usage%", placeholderMap);
     }
 
     @Override

@@ -2,6 +2,7 @@ package me.kteq.hiddenarmor.command.source;
 
 import me.kteq.hiddenarmor.HiddenArmor;
 import me.kteq.hiddenarmor.handler.MessageHandler;
+import me.kteq.hiddenarmor.util.ChatLine;
 import org.bukkit.command.*;
 
 import java.util.logging.Level;
@@ -39,22 +40,22 @@ public abstract class AbstractCommand implements CommandExecutor {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         MessageHandler messageHandler = plugin.getMessageHandler();
         if (sender instanceof ConsoleCommandSender && isPlayerOnly()) {
-            messageHandler.message(sender, "%command-player-only%");
+            messageHandler.message(sender, ChatLine.WARNING, "%command-player-only%");
             return true;
         }
         if (!canUse(sender)) {
-            messageHandler.message(sender, "%command-no-permission%");
+            messageHandler.message(sender, ChatLine.WARNING, "%command-no-permission%");
             return true;
         }
         
         try {
             Status status = execute(sender, command, args);
             switch (status) {
-                case INVALID_USAGE -> messageHandler.message(sender, "%command-invalid%");
-                case NO_PERMISSION -> messageHandler.message(sender, "%command-no-permission%");
+                case INVALID_USAGE -> messageHandler.message(sender, ChatLine.WARNING, "%command-invalid%");
+                case NO_PERMISSION -> messageHandler.message(sender, ChatLine.WARNING, "%command-no-permission%");
             }
         } catch (Exception e) {
-            messageHandler.message(sender, "%command-error%");
+            messageHandler.message(sender, ChatLine.WARNING, "%command-error%");
             plugin.getLogger().log(Level.SEVERE, "Error executing command /" + label, e);
         }
         return true;

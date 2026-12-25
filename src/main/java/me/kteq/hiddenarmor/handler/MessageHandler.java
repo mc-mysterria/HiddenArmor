@@ -1,6 +1,7 @@
 package me.kteq.hiddenarmor.handler;
 
 import me.kteq.hiddenarmor.HiddenArmor;
+import me.kteq.hiddenarmor.util.ChatLine;
 import me.kteq.hiddenarmor.util.ColorUtil;
 import me.kteq.hiddenarmor.util.ConfigHolder;
 import org.bukkit.command.CommandSender;
@@ -23,15 +24,13 @@ public class MessageHandler implements ConfigHolder {
     private final Plugin plugin;
 
     private String defaultLocale;
-    private String prefix = "";
 
     private volatile Map<String, FileConfiguration> localeMap;
     private volatile FileConfiguration defaultResourceLocale;
 
-    public MessageHandler(HiddenArmor plugin, String prefix) {
+    public MessageHandler(HiddenArmor plugin) {
         this.plugin = plugin;
         plugin.addConfigHolder(this);
-        setPrefix(prefix);
         reloadLocales();
     }
 
@@ -71,19 +70,11 @@ public class MessageHandler implements ConfigHolder {
         this.defaultLocale = defaultLocale;
     }
 
-    public void setPrefix(String prefix) {
-        this.prefix = prefix;
+    public void message(CommandSender sender, ChatLine kind, String message) {
+        message(sender, kind, message, Map.of());
     }
 
-    public void message(CommandSender sender, String message) {
-        message(sender, message, false);
-    }
-
-    public void message(CommandSender sender, String message, boolean prefix) {
-        message(sender, message, prefix, new HashMap<>());
-    }
-
-    public void message(CommandSender sender, String message, boolean prefix, Map<String, String> placeholderMap) {
+    public void message(CommandSender sender, ChatLine kind, String message, Map<String, String> placeholderMap) {
         message = replaceHoldersFromConfig(sender, message);
 
         for (Map.Entry<String, String> entry : placeholderMap.entrySet()) {
@@ -91,11 +82,7 @@ public class MessageHandler implements ConfigHolder {
             message = message.replace("%" + entry.getKey() + "%", value);
         }
 
-        if (prefix) {
-            message = this.prefix + message;
-        }
-
-        sender.sendMessage(ColorUtil.color(message));
+        kind.send(sender, ColorUtil.color(message));
     }
 
     public void sendActionBar(Player player, String message, Map<String, String> placeholderMap) {

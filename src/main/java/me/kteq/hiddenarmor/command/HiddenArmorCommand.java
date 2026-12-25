@@ -4,6 +4,7 @@ import me.kteq.hiddenarmor.HiddenArmor;
 import me.kteq.hiddenarmor.command.source.AbstractCommand;
 import me.kteq.hiddenarmor.handler.MessageHandler;
 import me.kteq.hiddenarmor.manager.PlayerManager;
+import me.kteq.hiddenarmor.util.ChatLine;
 import me.kteq.hiddenarmor.util.ConfigHolder;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -41,7 +42,7 @@ public class HiddenArmorCommand extends AbstractCommand implements ConfigHolder 
         switch (subcommand) {
             case "reload":
                 if (!hasSubPermission(sender, "reload")) break;
-                plugin.reload(() -> messageHandler.message(sender, "%reload-success%", true));
+                plugin.reload(() -> messageHandler.message(sender, ChatLine.INFO, "%reload-success%"));
                 return Status.SUCCESS;
             case "toggle":
             case "hide":
@@ -61,13 +62,13 @@ public class HiddenArmorCommand extends AbstractCommand implements ConfigHolder 
             player = Bukkit.getPlayer(arguments[1]);
 
             if (player == null) {
-                messageHandler.message(sender, "%player-not-found%");
+                messageHandler.message(sender, ChatLine.WARNING, "%player-not-found%");
                 return Status.SUCCESS;
             }
         } else if (sender instanceof Player self) {
             player = self;
         } else {
-            messageHandler.message(sender, "%console-togglearmor-warning%");
+            messageHandler.message(sender, ChatLine.WARNING, "%console-togglearmor-warning%");
             return Status.SUCCESS;
         }
 
@@ -89,31 +90,28 @@ public class HiddenArmorCommand extends AbstractCommand implements ConfigHolder 
             Map<String, String> placeholderMap = new HashMap<>();
             placeholderMap.put("visibility", hiddenArmorManager.isEnabled(player) ? "%visibility-hidden%" : "%visibility-shown%");
             placeholderMap.put("player", player.getName());
-            messageHandler.message(sender, "%armor-visibility-other%", false, placeholderMap);
+            messageHandler.message(sender, ChatLine.INFO, "%armor-visibility-other%", placeholderMap);
         }
         return Status.SUCCESS;
     }
 
     private void help(CommandSender sender) {
         MessageHandler messageHandler = plugin.getMessageHandler();
-        messageHandler.message(sender, "&6----------[ &fHiddenArmor &6]-----------------");
-
         // hiddenarmor <toggle/hide/show>
         if (sender.hasPermission("hiddenarmor.toggle") || defaultPermissionToggle)
-            messageHandler.message(sender, "&e/hiddenarmor <toggle/hide/show> &6- %help-togglearmor%");
+            messageHandler.message(sender, ChatLine.INFO, "&b/hiddenarmor <toggle/hide/show> &7- %help-togglearmor%");
 
         // hiddenarmor <toggle/hide/show> <player>
         if (sender.hasPermission("hiddenarmor.toggle.other") || (defaultPermissionToggle && defaultPermissionToggleOther))
-            messageHandler.message(sender, "&e/hiddenarmor <toggle/hide/show> [%player%] &6- %help-togglearmor-other%");
+            messageHandler.message(sender, ChatLine.INFO, "&b/hiddenarmor <toggle/hide/show> [%player%] &7- %help-togglearmor-other%");
 
         // hiddenarmor reload
         if (sender.hasPermission("hiddenarmor.reload"))
-            messageHandler.message(sender, "&e/hiddenarmor reload &6- %help-reload%");
+            messageHandler.message(sender, ChatLine.INFO, "&b/hiddenarmor reload &7- %help-reload%");
 
         // help
-        messageHandler.message(sender, "&e/hiddenarmor help &6- %help-help%");
+        messageHandler.message(sender, ChatLine.INFO, "&b/hiddenarmor help &7- %help-help%");
 
-        messageHandler.message(sender, "&6----------------------------------------");
     }
 
     @Override

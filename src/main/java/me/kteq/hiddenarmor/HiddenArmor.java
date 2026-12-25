@@ -45,7 +45,7 @@ public final class HiddenArmor extends JavaPlugin {
         this.saveDefaultConfig();
         checkConfig();
 
-        this.messageHandler = new MessageHandler(this, "&c[&fHiddenArmor&c] &f");
+        this.messageHandler = new MessageHandler(this);
         this.armorUpdater = new ArmorUpdateHandler(this);
         this.playerManager = new PlayerManager(this);
         this.armorPlaceholderHandler = new ArmorPlaceholderHandler(this);
